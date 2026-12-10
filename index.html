@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>資金作戰室｜RX-78 每月資金配置</title>
+<meta name="claude:search" content="資金作戰室：鋼彈 RX-78-2 主題的每月資金配置儀表板，並依銀行分組顯示每個帳戶本月要轉入的金額。輸入實領月薪後，自動扣除固定支出、緊急預備金與浮動花費，用色塊長條與圖示一眼看出剩餘可花費金額。可勾選已繳項目、調整金額、新增浮動支出，手機可加到主畫面。類似個人預算表。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="資金作戰室">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0b0f17;--card:#141b27;--text:#e9eef6;--muted:#8793a8;--line:#27324a;--blue:#3b7bf0;--rose:#ef4b44;--sand:#f5c32c;--sage:#34d17f;--mauve:#ff8a3d;--ok:#34d17f;--bad:#ef4b44;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#e9edf3;--card:#fff;--text:#161c28;--muted:#5d6a80;--line:#cfd6e2;--blue:#1f55c2;--rose:#d02f2a;--sand:#e0a800;--sage:#1fa862;--mauve:#e8710f;--ok:#1fa862;--bad:#d02f2a;color-scheme:light}}
+:root[data-theme="light"]{--bg:#e9edf3;--card:#fff;--text:#161c28;--muted:#5d6a80;--line:#cfd6e2;--blue:#1f55c2;--rose:#d02f2a;--sand:#e0a800;--sage:#1fa862;--mauve:#e8710f;--ok:#1fa862;--bad:#d02f2a;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 100%,var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+.num{font-family:"Rajdhani","Orbitron",ui-sans-serif,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+header{display:flex;align-items:center;gap:14px;margin:4px 2px 10px}
+.vfin{width:58px;flex:none;filter:drop-shadow(0 0 8px rgba(245,195,44,.35))}
+.tag{font-family:"Orbitron",sans-serif;font-size:.62rem;letter-spacing:.2em;color:var(--sand)}
+h1{font-family:"Orbitron","Noto Sans TC",sans-serif;font-size:1.5rem;margin:2px 0 0;font-weight:900;letter-spacing:.06em;font-style:italic}
+.stripe{height:6px;margin:0 0 16px;background:linear-gradient(90deg,var(--rose) 0 25%,var(--sand) 0 50%,var(--blue) 0 75%,var(--text) 0);transform:skewX(-30deg);opacity:.95}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);padding:16px;margin-bottom:14px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.card:nth-of-type(2){border-left-color:var(--sage)}.card:nth-of-type(3){border-left-color:var(--rose)}.card:nth-of-type(4){border-left-color:var(--sand)}
+h2{font-family:"Orbitron",sans-serif;font-size:.78rem;letter-spacing:.18em;margin:0 0 12px;font-weight:700;display:flex;align-items:center;gap:10px;text-transform:uppercase}
+h2::before{content:"";width:22px;height:10px;flex:none;transform:skewX(-25deg);background:linear-gradient(90deg,var(--rose) 33%,var(--sand) 0 66%,var(--blue) 0)}
+h2 em{font-family:"Noto Sans TC",sans-serif;font-style:normal;letter-spacing:.06em;color:var(--muted);font-weight:500;font-size:.85rem;text-transform:none}
+input{font:inherit}
+input[type=number],input[type=text]{background:var(--bg);color:var(--text);border:1px solid var(--line);border-bottom:2px solid var(--muted);border-radius:2px;padding:10px 12px;font-size:16px;width:112px;outline:none;transition:border-color .15s}
+input:focus{border-color:var(--sand)}
+input[type=text]{width:100%}
+.salary{display:flex;align-items:center;gap:10px}
+.salary span{font-family:"Orbitron",sans-serif;font-size:1.4rem;color:var(--sand)}
+.salary input{flex:1;width:auto;font-size:1.7rem;padding:8px 14px;font-family:"Orbitron",sans-serif;font-weight:700}
+.remain{text-align:center;padding:4px 0 14px}
+.remain .big{font-family:"Orbitron",sans-serif;font-weight:900;font-size:2.5rem;line-height:1.25;word-break:break-all;letter-spacing:.02em}
+.pos{color:var(--sage);text-shadow:0 0 18px rgba(52,209,127,.35)}.neg{color:var(--rose);text-shadow:0 0 18px rgba(239,75,68,.4)}
+.badge{display:inline-block;margin-top:4px;padding:3px 14px;font-size:.85rem;letter-spacing:.06em;border:1px solid var(--sage);color:var(--sage);transform:skewX(-12deg)}
+.badge.bad{border-color:var(--rose);color:var(--rose)}
+.stack{display:flex;height:20px;background:var(--line);margin:4px 0 12px;transform:skewX(-20deg);overflow:hidden}
+.stack div{height:100%;transition:width .3s}
+.legend{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lg{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg);border:1px solid var(--line)}
+.lg i{font-style:normal;font-size:1.35rem}
+.lg small{display:block;color:var(--muted);font-size:.74rem;line-height:1.2;letter-spacing:.08em}
+.lg b{font-size:1.15rem}
+.lg .sw{width:5px;align-self:stretch;flex:none}
+.note{color:var(--muted);font-size:.8rem}
+.cat{display:flex;align-items:center;gap:8px;margin:16px 0 4px;padding:7px 10px;font-weight:700;font-size:.92rem;border-left:4px solid var(--text);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.cat:first-child{margin-top:0}
+.cat .cs{margin-left:auto;font-size:1.05rem;padding-right:8px}
+.cat .cn{font-size:.75rem;font-weight:500;opacity:.75}
+.row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);min-height:50px}
+.row:last-child{border-bottom:0}
+.row .ic{font-size:1.35rem;width:30px;text-align:center;flex:none}
+.row .name{flex:1;min-width:0}
+.row.done .name{color:var(--muted);text-decoration:line-through}
+.row.done .ic{opacity:.45}
+.row input[type=number]{width:100px;text-align:right;font-family:"Rajdhani",sans-serif;font-weight:700;font-size:18px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px;height:26px;flex:none;border:2px solid var(--muted);border-radius:3px;display:grid;place-content:center;cursor:pointer;margin:0;transition:all .15s}
+input[type=checkbox]::after{content:"";width:6px;height:11px;border:solid #07121b;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);transition:transform .12s;margin-top:-2px}
+input[type=checkbox]:checked{background:var(--sage);border-color:var(--sage);box-shadow:0 0 10px rgba(52,209,127,.5)}
+input[type=checkbox]:checked::after{transform:rotate(45deg) scale(1)}
+button{font:inherit;font-weight:700;letter-spacing:.06em;background:var(--blue);color:#fff;border:0;padding:10px 20px;font-size:.95rem;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+button.ghost{background:var(--line);color:var(--text);font-weight:500}
+button.x{background:transparent;color:var(--muted);padding:4px 10px;font-size:1.3rem;clip-path:none}
+.flo{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px}
+.flo #fName{grid-column:1/-1}
+.flo .bsel{margin:0;max-width:none;width:100%;padding:10px 8px}
+.bk{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;padding-top:4px}
+.flo input[type=number]{width:100%}
+.sub{display:flex;justify-content:space-between;color:var(--muted);padding-top:8px;font-size:.9rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.empty{color:var(--muted);font-size:.9rem;padding:6px 0}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--line);color:var(--muted);padding:9px;font-weight:500}
+.tabs button.on{background:var(--sand);color:#17120a;font-weight:700}
+.bnote{font-size:.78rem;color:var(--muted);margin:2px 4px}
+.bsel{display:block;margin-top:3px;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:2px;font:inherit;font-size:16px;padding:2px 6px;max-width:150px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg class="vfin" viewBox="0 0 100 96" aria-hidden="true"><polygon points="50,42 4,4 22,4 50,30 78,4 96,4" fill="#f5c32c" stroke="#8a6d0f" stroke-width="1.5" stroke-linejoin="round"/><path d="M22 58 L22 42 L34 31 L66 31 L78 42 L78 58 Z" fill="#2d5fb8" stroke="#16306a" stroke-width="1.5" stroke-linejoin="round"/><polygon points="50,28 57,40 43,40" fill="#e23b36"/><rect x="13" y="40" width="9" height="20" rx="2" fill="#e9edf3" stroke="#8a96aa"/><rect x="78" y="40" width="9" height="20" rx="2" fill="#e9edf3" stroke="#8a96aa"/><circle cx="17.5" cy="46" r="2.2" fill="#3b4252"/><circle cx="17.5" cy="54" r="2.2" fill="#3b4252"/><circle cx="82.5" cy="46" r="2.2" fill="#3b4252"/><circle cx="82.5" cy="54" r="2.2" fill="#3b4252"/><path d="M26 56 H74 L71 80 L61 92 H39 L29 80 Z" fill="#f1f4f9" stroke="#8a96aa" stroke-width="1.5" stroke-linejoin="round"/><polygon points="31,61 47,63 46,69 32,68" fill="#5df2b0"/><polygon points="69,61 53,63 54,69 68,68" fill="#5df2b0"/><path d="M41 79 H59 M42.5 83 H57.5 M44 87 H56" stroke="#8a96aa" stroke-width="1.5"/><polygon points="41,89 59,89 55,95 45,95" fill="#e23b36"/></svg>
+  <div><div class="tag">RX-78-2 · MONTHLY OPERATION</div><h1>資金作戰室</h1></div>
+</header>
+<div class="stripe"></div>
+
+<div class="card">
+  <h2>Income<em>本月實領月薪</em></h2>
+  <div class="salary"><span>$</span><input id="salary" type="number" inputmode="numeric" placeholder="0"></div>
+</div>
+
+<div class="card">
+  <h2>Remaining<em>剩餘可花費</em></h2>
+  <div class="remain">
+    <div class="big num pos" id="sRemain">$0</div>
+    <span class="badge" id="badge">輸入月薪開始</span>
+  </div>
+  <div class="stack" id="stack"></div>
+  <div class="legend">
+    <div class="lg"><span class="sw" style="background:var(--blue)"></span><i>💰</i><div><small>月薪</small><b class="num" id="sSalary">$0</b></div></div>
+    <div class="lg"><span class="sw" style="background:var(--rose)"></span><i>🧾</i><div><small>固定支出</small><b class="num" id="sFixed">$0</b></div></div>
+    <div class="lg"><span class="sw" style="background:var(--mauve)"></span><i>🛟</i><div><small>緊急預備金</small><b class="num" id="sSave">$0</b></div></div>
+    <div class="lg"><span class="sw" style="background:var(--sand)"></span><i>🛍️</i><div><small>浮動花費</small><b class="num" id="sFloat">$0</b></div></div>
+  </div>
+  <p class="note" id="paidNote" style="margin:10px 0 0;text-align:center"></p>
+</div>
+
+<div class="card">
+  <h2>Fixed Cost<em>固定支出清單</em></h2>
+  <div class="tabs"><button id="tabBank">🏦 依銀行</button><button id="tabCat">🗂️ 依分類</button></div>
+  <p class="note" style="margin:0 0 8px">勾選代表本月已轉入／已繳。銀行可在每個項目下方更改。</p>
+  <div id="fixed"></div>
+</div>
+
+<div class="card">
+  <h2>Variable<em>浮動花費</em></h2>
+  <div id="floatList"></div>
+  <div class="flo">
+    <input type="text" id="fName" placeholder="項目，例如：聚餐">
+    <input type="number" id="fAmt" inputmode="numeric" placeholder="金額">
+    <select id="fBank" class="bsel" title="付款銀行"></select>
+    <button id="fAdd">新增</button>
+  </div>
+  <div class="tools">
+    <button class="ghost" id="newMonth">↻ 新的一個月</button>
+    <button class="ghost" id="resetAll">↺ 金額還原預設</button>
+  </div>
+  <p class="note">「新的一個月」會清空勾選與浮動花費，固定金額與月薪保留。資料只存在這個瀏覽器。</p>
+</div>
+</main>
+
+<script>
+const DEFAULTS=[
+["貸款","CX-5 車貸",13333],
+["居家","水費",250],["居家","瓦斯費",250],["居家","網路費",999],["居家","電費",1000],
+["通訊","電話費",499],
+["訂閱","Netflix",460],["訂閱","Spotify",268],["訂閱","iCloud",90],
+["家庭","結婚基金（給太太）",3000],
+["保險","車險預存",2500],["保險","儲蓄險",1800],
+["稅金預存","汽機車牌照稅",555],["稅金預存","汽車牌照稅",936],["稅金預存","房屋稅",428],
+["交通","太太 TPASS",1200],["交通","機車停車費",400],["交通","你的桃竹竹方案",800],["交通","汽車加油",1400],
+["儲蓄","緊急預備金儲蓄",6000]
+];
+const CAT={"貸款":["🚙","--blue"],"居家":["🏠","--sage"],"通訊":["📱","--mauve"],"訂閱":["🎬","--rose"],"家庭":["💍","--sand"],"保險":["🛡️","--blue"],"稅金預存":["🧾","--sage"],"交通":["🚌","--mauve"],"儲蓄":["🛟","--rose"]};
+const ICON={"CX-5 車貸":"🚙","水費":"💧","瓦斯費":"🔥","網路費":"🌐","電費":"⚡","電話費":"📞","Netflix":"🎬","Spotify":"🎵","iCloud":"☁️","結婚基金（給太太）":"💍","車險預存":"🚗","儲蓄險":"🐷","汽機車牌照稅":"🛵","汽車牌照稅":"🚗","房屋稅":"🏡","太太 TPASS":"🚇","機車停車費":"🅿️","你的桃竹竹方案":"🚄","汽車加油":"⛽","緊急預備金儲蓄":"🛟"};
+const BANKS={"元大銀行":["🏦","--blue","貸款"],"台灣銀行":["🏛️","--sage","水電瓦斯網路、牌照稅、房屋稅"],"第一銀行":["🐷","--rose","緊急預備金"],"聯邦銀行":["💳","--mauve","訂閱、電話、加油"],"中國信託":["🧧","--rose","儲蓄險"],"LINE Bank":["💚","--sage","車險預存"],"太太的國泰世華":["💍","--sand","轉給太太"],"領現金":["💵","--sand","提領出來自行支付"],"未指定":["📌","--blue","尚未指定銀行"]};
+const BANKOF={"CX-5 車貸":"元大銀行","水費":"台灣銀行","瓦斯費":"台灣銀行","網路費":"台灣銀行","電費":"台灣銀行","汽機車牌照稅":"台灣銀行","汽車牌照稅":"台灣銀行","房屋稅":"台灣銀行","緊急預備金儲蓄":"第一銀行","你的桃竹竹方案":"領現金","機車停車費":"領現金","太太 TPASS":"領現金","結婚基金（給太太）":"太太的國泰世華","Netflix":"聯邦銀行","Spotify":"聯邦銀行","iCloud":"聯邦銀行","汽車加油":"聯邦銀行","電話費":"聯邦銀行","車險預存":"LINE Bank","儲蓄險":"中國信託"};
+const KEY="monthly-budget-v1";
+let S;
+function fresh(){return{salary:"",view:"bank",items:DEFAULTS.map(d=>({cat:d[0],name:d[1],amt:d[2],done:false,bank:BANKOF[d[1]]||"未指定"})),floats:[]}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.items){o.items.forEach(i=>{if(!i.bank||i.bank==="未指定")i.bank=BANKOF[i.name]||"未指定"});if(!o.view)o.view="bank";return o}}}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load();
+const $=id=>document.getElementById(id);
+const fmt=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const catSum=c=>S.items.filter(i=>i.cat===c).reduce((a,b)=>a+b.amt,0);
+const tint=v=>`background:color-mix(in srgb,var(${v}) 28%,transparent)`;
+
+function renderFixed(){S.view==="cat"?renderByCat():renderByBank()}
+function renderByBank(){
+  const box=$("fixed");box.innerHTML="";
+  const names=[...Object.keys(BANKS),...new Set(S.items.map(i=>i.bank).filter(b=>!BANKS[b]))];
+  names.forEach(b=>{
+    const its=S.items.filter(i=>i.bank===b);if(!its.length)return;
+    const [bi,bv,bn]=BANKS[b]||["🏦","--sage",""];
+    const h=document.createElement("div");h.className="cat";h.style.cssText=tint(bv);
+    const upd=()=>{h.innerHTML=`<span>${bi}</span><span>${esc(b)}</span><span class="cn">${its.filter(i=>i.done).length}/${its.length}</span><span class="cs num">${b==="領現金"?"領出":"轉入"} ${fmt(its.reduce((a,x)=>a+x.amt,0))}</span>`};
+    upd();box.appendChild(h);
+    if(bn){const n=document.createElement("div");n.className="bnote";n.textContent=bn;box.appendChild(n)}
+    its.forEach(it=>{
+      const r=document.createElement("div");r.className="row"+(it.done?" done":"");
+      const opts=Object.keys(BANKS).map(k=>`<option ${k===it.bank?"selected":""}>${esc(k)}</option>`).join("");
+      r.innerHTML=`<input type="checkbox" ${it.done?"checked":""}><span class="ic">${ICON[it.name]||(CAT[it.cat]||["📌"])[0]}</span><span class="name">${esc(it.name)}<select class="bsel">${opts}</select></span><input type="number" inputmode="numeric" value="${it.amt}">`;
+      const cb=r.children[0],sel=r.querySelector("select"),num=r.children[3];
+      cb.onchange=()=>{it.done=cb.checked;r.classList.toggle("done",it.done);save();upd();calc()};
+      num.oninput=()=>{it.amt=Number(num.value)||0;save();upd();calc()};
+      sel.onchange=()=>{it.bank=sel.value;save();renderFixed()};
+      box.appendChild(r);
+    });
+  });
+}
+function renderByCat(){
+  const box=$("fixed");box.innerHTML="";
+  [...new Set(S.items.map(i=>i.cat))].forEach(c=>{
+    const [ci,cv]=CAT[c]||["📌","--sage"];
+    const h=document.createElement("div");h.className="cat";h.style.cssText=tint(cv);
+    const upd=()=>{const its=S.items.filter(i=>i.cat===c);h.innerHTML=`<span>${ci}</span><span>${esc(c)}</span><span class="cn">${its.filter(i=>i.done).length}/${its.length}</span><span class="cs num">${fmt(catSum(c))}</span>`};
+    upd();box.appendChild(h);
+    S.items.forEach(it=>{
+      if(it.cat!==c)return;
+      const r=document.createElement("div");r.className="row"+(it.done?" done":"");
+      r.innerHTML=`<input type="checkbox" ${it.done?"checked":""}><span class="ic">${ICON[it.name]||ci}</span><span class="name">${esc(it.name)}</span><input type="number" inputmode="numeric" value="${it.amt}">`;
+      const cb=r.children[0],num=r.children[3];
+      cb.onchange=()=>{it.done=cb.checked;r.classList.toggle("done",it.done);save();upd();calc()};
+      num.oninput=()=>{it.amt=Number(num.value)||0;save();upd();calc()};
+      box.appendChild(r);
+    });
+  });
+}
+const bankOpts=sel=>Object.keys(BANKS).map(k=>`<option ${k===sel?"selected":""}>${esc(k)}</option>`).join("");
+function renderFloats(){
+  const box=$("floatList");box.innerHTML="";
+  if(!S.floats.length){box.innerHTML='<div class="empty">還沒有浮動花費，花了就記一筆吧 ✍️</div>';return}
+  S.floats.forEach((f,idx)=>{
+    const r=document.createElement("div");r.className="row";
+    if(!f.bank)f.bank="未指定";
+    r.innerHTML=`<span class="ic">🛍️</span><span class="name">${esc(f.name)}<select class="bsel">${bankOpts(f.bank)}</select></span><span class="num">${fmt(f.amt)}</span><button class="x" title="刪除">×</button>`;
+    r.querySelector("select").onchange=e=>{f.bank=e.target.value;save();renderFloats()};
+    r.querySelector("button").onclick=()=>{S.floats.splice(idx,1);save();renderFloats();calc()};
+    box.appendChild(r);
+  });
+  const t=document.createElement("div");t.className="sub";t.innerHTML=`<span>浮動合計</span><b class="num">${fmt(S.floats.reduce((a,b)=>a+b.amt,0))}</b>`;box.appendChild(t);
+  const g={};S.floats.forEach(f=>{g[f.bank]=(g[f.bank]||0)+f.amt});
+  Object.keys(g).forEach(k=>{const d=document.createElement("div");d.className="bk";d.innerHTML=`<span>${(BANKS[k]||["🏦"])[0]} ${esc(k)}</span><span class="num">${fmt(g[k])}</span>`;box.appendChild(d)});
+}
+function calc(){
+  const salary=Number(S.salary)||0;
+  const fixed=S.items.filter(i=>i.cat!=="儲蓄").reduce((a,b)=>a+b.amt,0);
+  const sav=catSum("儲蓄");
+  const flo=S.floats.reduce((a,b)=>a+b.amt,0);
+  const remain=salary-fixed-sav-flo;
+  $("sSalary").textContent=fmt(salary);$("sFixed").textContent=fmt(fixed);
+  $("sSave").textContent=fmt(sav);$("sFloat").textContent=fmt(flo);
+  const el=$("sRemain");el.textContent=fmt(remain);el.className="big num "+(remain<0?"neg":"pos");
+  const b=$("badge");
+  if(!salary){b.textContent="輸入月薪開始";b.className="badge"}
+  else if(remain<0){b.textContent="⚠ 警告：已超支";b.className="badge bad"}
+  else{b.textContent=`◈ 還有 ${Math.round(remain/salary*100)}% 可自由運用`;b.className="badge"}
+  const base=Math.max(salary,fixed+sav+flo,1);
+  const seg=(v,c)=>`<div style="width:${v/base*100}%;background:var(${c})"></div>`;
+  $("stack").innerHTML=seg(fixed,"--rose")+seg(sav,"--mauve")+seg(flo,"--sand")+seg(Math.max(remain,0),"--sage");
+  $("paidNote").textContent=`固定項目已完成 ${S.items.filter(i=>i.done).length} / ${S.items.length}　｜　綠色＝剩餘`;
+}
+$("fBank").innerHTML=bankOpts(S.fb||"未指定");$("fBank").onchange=e=>{S.fb=e.target.value;save()};
+$("salary").value=S.salary;
+$("salary").oninput=e=>{S.salary=e.target.value;save();calc()};
+$("fAdd").onclick=()=>{
+  const n=$("fName").value.trim(),a=Number($("fAmt").value);
+  if(!n||!a)return;
+  S.floats.push({name:n,amt:a,bank:$("fBank").value});$("fName").value="";$("fAmt").value="";
+  save();renderFloats();calc();
+};
+$("fAmt").addEventListener("keydown",e=>{if(e.key==="Enter")$("fAdd").click()});
+function armed(btn,label,confirmLabel,fn){
+  let on=false;
+  btn.onclick=()=>{
+    if(!on){on=true;btn.textContent=confirmLabel;setTimeout(()=>{on=false;btn.textContent=label},3000);return}
+    on=false;btn.textContent=label;fn();
+  };
+}
+armed($("newMonth"),"↻ 新的一個月","再按一次確認清空",()=>{S.items.forEach(i=>i.done=false);S.floats=[];save();renderFixed();renderFloats();calc()});
+armed($("resetAll"),"↺ 金額還原預設","再按一次確認還原",()=>{const s=S.salary;S=fresh();S.salary=s;save();renderFixed();renderFloats();calc()});
+function setView(v){S.view=v;save();$("tabBank").classList.toggle("on",v==="bank");$("tabCat").classList.toggle("on",v==="cat");renderFixed()}
+$("tabBank").onclick=()=>setView("bank");$("tabCat").onclick=()=>setView("cat");
+$("tabBank").classList.toggle("on",S.view!=="cat");$("tabCat").classList.toggle("on",S.view==="cat");
+renderFixed();renderFloats();calc();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
